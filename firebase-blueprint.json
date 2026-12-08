@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace researcher profile and non-privileged role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Compliance Counsel", "Research Analyst"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "KnowledgeCollection": {
+      "title": "KnowledgeCollection",
+      "description": "An indexed knowledge repository scoped by RBAC principal.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "aclGroup": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "embeddingModel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "docCount": { "type": "integer" },
+        "lastSynced": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "aclGroup", "embeddingModel", "docCount", "lastSynced", "createdAt", "updatedAt"]
+    },
+    "DocumentChunkRecord": {
+      "title": "DocumentChunkRecord",
+      "description": "Indexed document clause chunk with vector embedding for hybrid RAG retrieval.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collectionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "documentTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "chunkCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "page": { "type": "integer" },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "highlightTerm": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "fullContextBefore": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "fullContextAfter": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "ocrConfidence": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "embeddingModel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "chunkingRule": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "aclGroup": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "embedding": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "collectionId", "documentTitle", "label", "chunkCode", "page", "excerpt", "ocrConfidence", "embeddingModel", "chunkingRule", "aclGroup", "createdAt"]
+    },
+    "ResearchBrief": {
+      "title": "ResearchBrief",
+      "description": "Saved synthesized RAG audit brief with inline citations and trace hops.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "auditTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "groundedBadge": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "scopedDocCount": { "type": "integer" },
+        "retrievalLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "agentSummaryTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "agentSummaryMetrics": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "briefKicker": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "briefHeadline": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "paragraphs": { "type": "array" },
+        "clauses": { "type": "array" },
+        "chunksSnapshot": { "type": "array" },
+        "traceHops": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "query", "auditTitle", "groundedBadge", "scopedDocCount", "retrievalLabel", "agentSummaryTitle", "agentSummaryMetrics", "briefKicker", "briefHeadline", "paragraphs", "clauses", "chunksSnapshot", "traceHops", "createdAt"]
+    },
+    "ConnectorConfig": {
+      "title": "ConnectorConfig",
+      "description": "Configured enterprise data source, vector store, LLM gateway, or RBAC connector.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["knowledge", "vector", "llm", "governance"] },
+        "groupSection": { "type": "string", "enum": ["knowledge", "vector", "llm"] },
+        "status": { "type": "string", "enum": ["Connected", "Active", "Enforced", "Available"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "metricText": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "iconName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "endpointUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "syncCadence": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "aclMode": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "subtitle", "category", "groupSection", "status", "description", "metricText", "iconName", "endpointUrl", "syncCadence", "aclMode", "updatedAt"]
+    },
+    "ResearchAgent": {
+      "title": "ResearchAgent",
+      "description": "Configurable multi-hop compliance research agent playbook.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "defaultQuery": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "scopes": { "type": "array" },
+        "retrievalMode": { "type": "string", "enum": ["hybrid", "dense", "lexical"] },
+        "hopDepth": { "type": "integer" },
+        "lastRun": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avgLatency": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "role", "description", "defaultQuery", "scopes", "retrievalMode", "hopDepth", "lastRun", "avgLatency", "updatedAt"]
+    },
+    "EvalCaseRecord": {
+      "title": "EvalCaseRecord",
+      "description": "RAG faithfulness and context recall benchmark case.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "expectedCitation": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "faithfulness": { "type": "number" },
+        "contextRecall": { "type": "number" },
+        "precisionAt4": { "type": "number" },
+        "ocrConfidence": { "type": "number" },
+        "status": { "type": "string", "enum": ["Passed", "Needs Review"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "query", "expectedCitation", "faithfulness", "contextRecall", "precisionAt4", "ocrConfidence", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profiles."
+    },
+    "/knowledgeCollections/{collectionId}": {
+      "schema": { "$ref": "#/entities/KnowledgeCollection" },
+      "description": "User-owned knowledge collections."
+    },
+    "/documentChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/DocumentChunkRecord" },
+      "description": "User-owned indexed document chunks and vector embeddings."
+    },
+    "/researchBriefs/{briefId}": {
+      "schema": { "$ref": "#/entities/ResearchBrief" },
+      "description": "Saved synthesized RAG research briefs."
+    },
+    "/connectors/{connectorId}": {
+      "schema": { "$ref": "#/entities/ConnectorConfig" },
+      "description": "User-configured enterprise connectors."
+    },
+    "/researchAgents/{agentId}": {
+      "schema": { "$ref": "#/entities/ResearchAgent" },
+      "description": "User-configured research agent playbooks."
+    },
+    "/evalCases/{evalId}": {
+      "schema": { "$ref": "#/entities/EvalCaseRecord" },
+      "description": "RAG quality evaluation benchmark cases."
+    }
+  }
+}

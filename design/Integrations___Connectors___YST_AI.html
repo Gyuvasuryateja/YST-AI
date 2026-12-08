@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrations &amp; Connectors — YST AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'rail': '#0F172A',
+            'rail-surface': '#1E293B',
+            'rail-border': '#334155',
+            'on-rail': '#F8FAFC',
+            'on-rail-muted': '#94A3B8',
+            'primary': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#1E40AF',
+            'primary-soft': '#EFF6FF',
+            'on-primary-soft': '#1E3A8A',
+            'tertiary': '#0F766E',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#CCFBF1',
+            'on-tertiary-container': '#115E59',
+            'error': '#B91C1C',
+            'error-container': '#FEE2E2',
+            'on-error-container': '#991B1B',
+            'success': '#15803D',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#166534',
+            'warning': '#B45309',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#92400E',
+            'surface': '#F8FAFC',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F1F5F9',
+            'surface-container': '#E2E8F0',
+            'on-surface': '#0F172A',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#CBD5E1',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)]">
+
+    <!-- Left Executive Dark-Navy Navigation Rail (Shell Parity) -->
+    <aside class="min-h-screen bg-rail text-on-rail border-b lg:border-b-0 lg:border-r border-rail-border flex flex-col justify-between p-gutter-lg gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">deployed_code</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-rail leading-none" data-design-text-token="title-lg">YST AI</span>
+            <span class="font-label text-label-sm text-on-rail-muted" data-design-text-token="label-sm">Enterprise Suite</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#workspace" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_search</span>
+            <span data-design-text-token="label-lg">Workspace</span>
+          </a>
+          <a href="#collections" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_managed</span>
+            <span data-design-text-token="label-lg">Collections</span>
+          </a>
+          <a href="#agents" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Research agents</span>
+          </a>
+          <a href="#audits" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Index &amp; evals</span>
+          </a>
+          <a href="#integrations" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-rail-surface text-on-rail border border-rail-border font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg text-primary-soft" aria-hidden="true">extension</span>
+            <span data-design-text-token="label-lg">Integrations</span>
+          </a>
+        </nav>
+
+        <!-- Pipeline Summary -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-rail-border">
+          <span class="px-gutter-xs font-label text-label-md text-on-rail-muted" data-design-text-token="label-md">Sync health</span>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-rail-surface text-on-rail">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Active connectors</span>
+              <span class="font-mono text-mono-sm text-tertiary-container tabular-nums" data-design-text-token="mono-sm">9 / 12</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-rail-muted">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Vectors indexed</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4.8M</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-rail-muted">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Last full sync</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4m ago</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Researcher Identity -->
+      <div class="flex items-center gap-gutter-sm pt-gutter-md border-t border-rail-border">
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="font-label text-label-md" data-design-text-token="label-md">EV</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-sm text-on-rail" data-design-text-token="title-sm">Elena Vance</span>
+          <span class="font-label text-label-sm text-on-rail-muted" data-design-text-token="label-sm">Compliance Counsel</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Integrations & Connectors Canvas -->
+    <main class="min-w-0 flex flex-col bg-surface">
+      <!-- Top Context Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-lowest">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Enterprise Integrations &amp; Connectors</h1>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">All pipelines healthy</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Connect knowledge repositories, vector stores, document OCR engines, LLM providers, and SSO/RBAC governance
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-100"
+          >
+            <span data-design-text-token="label-lg">Sync all sources</span>
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add connector</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="flex-1 px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+
+        <!-- Filter & Search Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div role="tablist" aria-label="Integration categories" class="flex flex-wrap items-center gap-gutter-sm">
+            <button role="tab" aria-selected="true" data-filter="all" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md">
+              <span data-design-text-token="label-md">All (12)</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="knowledge" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Knowledge sources</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="vector" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Vector &amp; OCR</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="llm" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">LLM &amp; Agents</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="governance" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Identity &amp; RBAC</span>
+            </button>
+          </div>
+
+          <form role="search" class="flex items-center gap-gutter-sm bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-xs w-full sm:w-72">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">search</span>
+            <input type="search" aria-label="Filter integrations" placeholder="Filter connectors..." class="w-full border-0 bg-transparent p-0 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
+          </form>
+        </div>
+
+        <!-- Section 1: Enterprise Knowledge Repositories -->
+        <section aria-label="Enterprise knowledge sources" class="integration-group flex flex-col gap-gutter-md" data-category="knowledge">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Knowledge repositories &amp; storage</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Incremental webhook sync</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- SharePoint -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud_done</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Microsoft SharePoint</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">M365 · Document libraries</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Syncs legal SharePoint sites with inherited ACL permissions and version history.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420 docs · 4m ago</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Confluence -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">article</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Atlassian Confluence</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Wiki · Runbooks &amp; RFCs</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Indexes policy spaces, architecture decision records, and compliance wikis.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">842 pages · 12m ago</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Amazon S3 -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">database</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Amazon S3 Buckets</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Object store · Raw PDFs</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  EventBridge-triggered ingestion for signed vendor MSAs and SOC 2 audit packages.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">316 files · 18m ago</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 2: Vector Stores & Document Intelligence -->
+        <section aria-label="Vector databases and OCR engines" class="integration-group flex flex-col gap-gutter-md" data-category="vector">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Vector indexes &amp; document intelligence</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Hybrid retrieval pipeline</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Pinecone -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-tertiary-container text-tertiary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pinecone Serverless</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Dense + sparse vector index</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Primary 1024-dim vector store with namespace isolation per legal entity.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.8M vectors · 24ms</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Unstructured / Document Intelligence -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-tertiary-container text-tertiary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">document_scanner</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Azure Document AI</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Layout OCR &amp; table parser</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Extracts multi-column clauses, redlines, and nested tables at 99.4% OCR accuracy.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">99.4% OCR · Clause split</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Cohere Rerank -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-tertiary-container text-tertiary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">low_priority</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Cohere Rerank 3.5</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Cross-encoder reranker</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Re-scores top-50 hybrid retrieval candidates before synthesis grounding.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Top-50 → 4 · 68ms</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 3: LLM Providers, Agents & Enterprise Governance -->
+        <section aria-label="LLM providers and governance" class="integration-group flex flex-col gap-gutter-md" data-category="llm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">LLM orchestration, Slack &amp; identity governance</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Zero-data-retention endpoints</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Azure OpenAI & Claude -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">neurology</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Azure OpenAI &amp; Claude</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Private VPC inference</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Routes multi-hop research agents with zero training retention and SOC 2 isolation.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">EU-West · ZDR enabled</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Okta SSO & RBAC -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Okta SSO &amp; SCIM</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">SAML 2.0 · Document ACLs</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Enforced</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Enforces group-level retrieval filtering so users only cite authorized documents.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14 groups · SCIM active</span>
+                <button type="button" class="font-label text-label-md text-primary hover:underline">
+                  <span data-design-text-token="label-md">Configure</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Slack Enterprise Bot -->
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Slack Research Bot</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Enterprise Grid · Q&amp;A</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Answer compliance questions in Slack channels with inline YST AI source links.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Not connected</span>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-container transition-colors duration-100">
+                  <span data-design-text-token="label-md">Connect</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Snowflake / Databricks -->
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">analytics</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Snowflake Cortex</h3>
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Structured SQL + RAG</span>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Join structured contract renewal dates with unstructured clause extractions.
+                </p>
+              </div>
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Not connected</span>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-container transition-colors duration-100">
+                  <span data-design-text-token="label-md">Connect</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

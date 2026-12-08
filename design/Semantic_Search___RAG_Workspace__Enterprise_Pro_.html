@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semantic Search &amp; RAG Workspace (Enterprise Pro) — YST AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'rail': '#0F172A',
+            'rail-surface': '#1E293B',
+            'rail-border': '#334155',
+            'on-rail': '#F8FAFC',
+            'on-rail-muted': '#94A3B8',
+            'primary': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#1E40AF',
+            'primary-soft': '#EFF6FF',
+            'on-primary-soft': '#1E3A8A',
+            'tertiary': '#0F766E',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#CCFBF1',
+            'on-tertiary-container': '#115E59',
+            'error': '#B91C1C',
+            'error-container': '#FEE2E2',
+            'on-error-container': '#991B1B',
+            'success': '#15803D',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#166534',
+            'warning': '#B45309',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#92400E',
+            'surface': '#F8FAFC',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F1F5F9',
+            'surface-container': '#E2E8F0',
+            'on-surface': '#0F172A',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#CBD5E1',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_348px]">
+
+    <!-- Left Executive Dark-Navy Navigation Rail -->
+    <aside class="min-h-screen bg-rail text-on-rail border-b lg:border-b-0 lg:border-r border-rail-border flex flex-col justify-between p-gutter-lg gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">deployed_code</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-rail leading-none" data-design-text-token="title-lg">YST AI</span>
+            <span class="font-label text-label-sm text-on-rail-muted" data-design-text-token="label-sm">Enterprise Suite</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#workspace" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-rail-surface text-on-rail border border-rail-border font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg text-primary-soft" aria-hidden="true">manage_search</span>
+            <span data-design-text-token="label-lg">Workspace</span>
+          </a>
+          <a href="#collections" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_managed</span>
+            <span data-design-text-token="label-lg">Collections</span>
+          </a>
+          <a href="#agents" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Research agents</span>
+          </a>
+          <a href="#audits" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Index &amp; evals</span>
+          </a>
+          <a href="#integrations" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-rail-muted hover:bg-rail-surface hover:text-on-rail font-label text-label-lg transition-colors duration-100">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">extension</span>
+            <span data-design-text-token="label-lg">Integrations</span>
+          </a>
+        </nav>
+
+        <!-- Indexed Collections Scope -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-rail-border">
+          <span class="px-gutter-xs font-label text-label-md text-on-rail-muted" data-design-text-token="label-md">Active knowledge scope</span>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-rail-surface text-on-rail">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">EU Regulatory Filings</span>
+              <span class="font-mono text-mono-sm text-on-rail-muted tabular-nums" data-design-text-token="mono-sm">1,420</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-rail-surface text-on-rail">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Vendor MSAs &amp; DPAs</span>
+              <span class="font-mono text-mono-sm text-on-rail-muted tabular-nums" data-design-text-token="mono-sm">842</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-rail-muted hover:bg-rail-surface hover:text-on-rail">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">SOC 2 &amp; ISO Audits</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">316</span>
+            </li>
+            <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-rail-muted hover:bg-rail-surface hover:text-on-rail">
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Board Risk Minutes</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">194</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Researcher Identity -->
+      <div class="flex items-center gap-gutter-sm pt-gutter-md border-t border-rail-border">
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="font-label text-label-md" data-design-text-token="label-md">EV</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-sm text-on-rail" data-design-text-token="title-sm">Elena Vance</span>
+          <span class="font-label text-label-sm text-on-rail-muted" data-design-text-token="label-sm">Compliance Counsel</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Central Semantic Search & RAG Synthesis Workspace -->
+    <main class="min-w-0 flex flex-col bg-surface">
+      <!-- Top Context Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-xl py-gutter-lg border-b border-outline-variant bg-surface-container-lowest">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">EU AI Act &amp; Vendor DPA Audit</h1>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">98.2% grounded</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            2,262 indexed documents · Hybrid vector + BM25 reranker
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-100"
+          >
+            <span data-design-text-token="label-lg">Export brief</span>
+          </button>
+
+          <button
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Run deep audit</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Reading & Query Column -->
+      <div class="flex-1 px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg max-w-4xl w-full mx-auto">
+
+        <!-- Semantic Search & Active Scope -->
+        <section aria-label="Semantic search query" class="flex flex-col gap-gutter-md">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center gap-gutter-sm bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm focus-within:border-primary"
+          >
+            <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">search</span>
+            <input
+              id="search-input-01"
+              type="search"
+              aria-label="Semantic search across indexed collections"
+              value="Which vendor DPAs conflict with EU AI Act Article 14 human oversight and 72-hour incident notification?"
+              placeholder="Ask a compliance question or search clauses..."
+              class="w-full border-0 bg-transparent p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0"
+            />
+            <button
+              type="submit"
+              aria-label="Run semantic search"
+              class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-primary-container transition-colors duration-100"
+            >
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Scope & Retrieval Mode Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span
+              data-component-id="chip-input"
+              data-component-type="chip"
+              data-component-variant="input"
+              class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-soft text-on-primary-soft border border-outline-variant font-label text-label-md"
+            >
+              <span data-design-text-token="label-md">EU Regulatory Filings</span>
+              <button type="button" aria-label="Remove EU Regulatory Filings" class="inline-flex items-center justify-center rounded-sm hover:bg-surface-container p-0.5">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+              </button>
+            </span>
+
+            <span
+              data-component-id="chip-input-2"
+              data-component-type="chip"
+              data-component-variant="input"
+              class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary-soft text-on-primary-soft border border-outline-variant font-label text-label-md"
+            >
+              <span data-design-text-token="label-md">Vendor MSAs &amp; DPAs</span>
+              <button type="button" aria-label="Remove Vendor MSAs and DPAs" class="inline-flex items-center justify-center rounded-sm hover:bg-surface-container p-0.5">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+              </button>
+            </span>
+
+            <button
+              data-component-id="chip-with-icon"
+              data-component-type="chip"
+              data-component-variant="with-icon"
+              type="button"
+              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container-low transition-colors duration-100"
+            >
+              <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-md">Hybrid vector + BM25</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- AI Research Agent Execution Summary -->
+        <section aria-label="AI research agent trace" class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">neurology</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Compliance Cross-Check Agent · 3 retrieval hops completed</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">18 candidates reranked → 4 verified chunks · 1.84s</span>
+            </div>
+          </div>
+          <button
+            data-component-id="button-tertiary"
+            data-component-type="button"
+            data-component-variant="tertiary"
+            type="button"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-md text-primary font-label text-label-md hover:bg-primary-soft transition-colors duration-100"
+          >
+            <span data-design-text-token="label-md">View full trace</span>
+          </button>
+        </section>
+
+        <!-- Synthesized RAG Answer Brief -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="outlined"
+          class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-xl"
+        >
+          <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-lg">
+            <span class="font-label text-label-md text-tertiary" data-design-text-token="label-md">Executive synthesis brief</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Two active vendor DPAs fall short of Article 14 oversight and 72-hour breach reporting
+            </h2>
+          </header>
+
+          <div class="flex flex-col gap-gutter-lg max-w-prose">
+            <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+              Under Article 14 of the EU AI Act, deployers of high-risk systems must maintain continuous human-oversight logs and retain the authority to interrupt automated inference without penalty
+              <button
+                data-component-id="chip-action"
+                data-component-type="chip"
+                data-component-variant="action"
+                data-cite-target="chunk-1"
+                type="button"
+                class="cite-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 mx-0.5 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm hover:bg-tertiary hover:text-on-tertiary transition-colors duration-100 align-baseline"
+              >
+                <span data-design-text-token="mono-sm">[1] EU AI Act Art. 14</span>
+              </button>.
+              Cross-referencing active vendor addenda identifies two material conflicts requiring remediation prior to the Q3 renewal window.
+            </p>
+
+            <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+              First, the <strong>Vertex Cloud DPA §6.1</strong> permits a 96-hour notification window for model-drift and subprocessor security incidents, exceeding the mandatory 72-hour statutory ceiling
+              <button
+                data-component-id="chip-action-2"
+                data-component-type="chip"
+                data-component-variant="action"
+                data-cite-target="chunk-2"
+                type="button"
+                class="cite-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 mx-0.5 rounded-sm bg-tertiary text-on-tertiary font-mono text-mono-sm transition-colors duration-100 align-baseline"
+              >
+                <span data-design-text-token="mono-sm">[2] Vertex DPA §6.1</span>
+              </button>.
+              Second, <strong>Meridian Analytics MSA §11.3</strong> restricts customer-side kill-switch execution to scheduled maintenance windows unless a formal severity-1 ticket is acknowledged
+              <button
+                data-component-id="chip-action-3"
+                data-component-type="chip"
+                data-component-variant="action"
+                data-cite-target="chunk-3"
+                type="button"
+                class="cite-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 mx-0.5 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm hover:bg-tertiary hover:text-on-tertiary transition-colors duration-100 align-baseline"
+              >
+                <span data-design-text-token="mono-sm">[3] Meridian MSA §11.3</span>
+              </button>.
+            </p>
+          </div>
+
+          <!-- Clause Conflict Matrix -->
+          <div class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Extracted clause comparison</h3>
+            <div class="overflow-x-auto border border-outline-variant rounded-md">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Agreement</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Current term</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Status</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Source</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant bg-surface-container-lowest">
+                  <tr>
+                    <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Vertex Cloud DPA</td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">96-hour incident notice</td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Conflict</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">CHK-4082 · p. 14</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Meridian MSA</td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Delayed override window</td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Review</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">CHK-3914 · p. 22</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-md font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Northstar SOC 2</td>
+                    <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Immutable audit logging</td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Aligned</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">CHK-2108 · p. 27</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- Right-Hand Source Document & Chunk Inspector -->
+    <aside class="min-h-screen bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant flex flex-col p-gutter-lg gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Source inspector</h2>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Click any citation to verify passage</span>
+        </div>
+        <button
+          data-component-id="button-icon"
+          data-component-type="button"
+          data-component-variant="icon"
+          type="button"
+          aria-label="Close inspector"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div
+        data-component-id="tabs-horizontal"
+        data-component-type="tabs"
+        data-component-variant="horizontal"
+        class="flex flex-col gap-gutter-md flex-1"
+      >
+        <div role="tablist" aria-label="Inspector sections" class="flex items-center gap-gutter-lg border-b border-outline-variant">
+          <button
+            role="tab"
+            id="tab-chunks"
+            aria-selected="true"
+            aria-controls="panel-chunks"
+            tabindex="0"
+            class="inspector-tab pb-gutter-sm border-b-2 border-primary text-primary font-label text-label-lg"
+          >
+            <span data-design-text-token="label-lg">Source chunks (4)</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-metadata"
+            aria-selected="false"
+            aria-controls="panel-metadata"
+            tabindex="-1"
+            class="inspector-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-100"
+          >
+            <span data-design-text-token="label-lg">Metadata</span>
+          </button>
+        </div>
+
+        <!-- Source Chunks Panel -->
+        <div
+          role="tabpanel"
+          id="panel-chunks"
+          aria-labelledby="tab-chunks"
+          tabindex="0"
+          class="flex flex-col gap-gutter-md"
+        >
+          <!-- Active Highlighted Chunk [2] -->
+          <div
+            id="chunk-2"
+            role="button"
+            tabindex="0"
+            data-component-id="card-interactive-2"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="chunk-card bg-surface-container-lowest border border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer"
+          >
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-tertiary text-on-tertiary font-mono text-mono-sm" data-design-text-token="mono-sm">[2] Vertex DPA §6.1</span>
+              <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">0.94 · p. 14</span>
+            </header>
+            <p class="font-body text-body-sm text-on-surface leading-relaxed" data-design-text-token="body-sm">
+              “Processor shall notify Controller of any confirmed Personal Data Breach or material model-integrity incident within <mark class="bg-warning-container text-on-warning-container px-1 rounded-sm">ninety-six (96) hours</mark> of becoming aware thereof.”
+            </p>
+            <footer class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">CHK-4082</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Open PDF context</span>
+            </footer>
+          </div>
+
+          <!-- Chunk [1] -->
+          <div
+            id="chunk-1"
+            role="button"
+            tabindex="0"
+            data-component-id="card-interactive-1"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="chunk-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-100 cursor-pointer"
+          >
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm" data-design-text-token="mono-sm">[1] EU AI Act Art. 14</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.92 · p. 48</span>
+            </header>
+            <p class="font-body text-body-sm text-on-surface-variant leading-relaxed" data-design-text-token="body-sm">
+              “High-risk AI systems shall be designed so that natural persons can effectively oversee them, including the ability to decide not to use the system or interrupt its operation via a stop button.”
+            </p>
+            <footer class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">CHK-1104</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Open PDF context</span>
+            </footer>
+          </div>
+
+          <!-- Chunk [3] -->
+          <div
+            id="chunk-3"
+            role="button"
+            tabindex="0"
+            data-component-id="card-interactive-3"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="chunk-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary transition-colors duration-100 cursor-pointer"
+          >
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm" data-design-text-token="mono-sm">[3] Meridian MSA §11.3</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.89 · p. 22</span>
+            </header>
+            <p class="font-body text-body-sm text-on-surface-variant leading-relaxed" data-design-text-token="body-sm">
+              “Suspension of automated scoring endpoints outside scheduled maintenance windows requires prior written acknowledgment of a Severity-1 support ticket.”
+            </p>
+            <footer class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">CHK-3914</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Open PDF context</span>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Metadata Panel (Hidden by default) -->
+        <div
+          role="tabpanel"
+          id="panel-metadata"
+          aria-labelledby="tab-metadata"
+          tabindex="0"
+          hidden
+          class="hidden bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md"
+        >
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Active document</span>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vertex Cloud Services DPA (2026-v3.pdf)</span>
+          </div>
+          <dl class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">OCR confidence</dt>
+              <dd class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">99.4%</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Embedding model</dt>
+              <dd class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">voyage-law-2</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Chunking</dt>
+              <dd class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">Clause · 512t</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Indexed</dt>
+              <dd class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">2h ago</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.inspector-tab');
+      const panels = [
+        document.getElementById('panel-chunks'),
+        document.getElementById('panel-metadata')
+      ];
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('border-primary', 'text-primary');
+            t.classList.add('border-transparent', 'text-on-surface-variant');
+          });
+          panels.forEach((p) => {
+            if (p) {
+              p.setAttribute('hidden', '');
+              p.classList.add('hidden');
+            }
+          });
+
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('border-primary', 'text-primary');
+          tab.classList.remove('border-transparent', 'text-on-surface-variant');
+
+          const targetId = tab.getAttribute('aria-controls');
+          const targetPanel = document.getElementById(targetId);
+          if (targetPanel) {
+            targetPanel.removeAttribute('hidden');
+            targetPanel.classList.remove('hidden');
+          }
+        });
+      });
+
+      const citeButtons = document.querySelectorAll('.cite-btn');
+      const chunkCards = document.querySelectorAll('.chunk-card');
+
+      function selectChunk(chunkId) {
+        chunkCards.forEach((card) => {
+          if (card.id === chunkId) {
+            card.classList.add('border-primary');
+            card.classList.remove('border-outline-variant');
+          } else {
+            card.classList.remove('border-primary');
+            card.classList.add('border-outline-variant');
+          }
+        });
+      }
+
+      citeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-cite-target');
+          if (target) selectChunk(target);
+        });
+      });
+
+      chunkCards.forEach((card) => {
+        card.addEventListener('click', () => selectChunk(card.id));
+      });
+    })();
+  </script>
+</body>
+</html>

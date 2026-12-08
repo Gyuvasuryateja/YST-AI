@@ -1,0 +1,272 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == '2400030491hte@gmail.com'
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['Compliance Counsel', 'Research Analyst']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKnowledgeCollection(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'description', 'aclGroup', 'embeddingModel', 'docCount', 'lastSynced', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'description', 'aclGroup', 'embeddingModel', 'docCount', 'lastSynced', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+        && data.aclGroup is string && data.aclGroup.size() >= 1 && data.aclGroup.size() <= 80
+        && data.embeddingModel is string && data.embeddingModel.size() >= 1 && data.embeddingModel.size() <= 60
+        && data.docCount is int && data.docCount >= 0 && data.docCount <= 10000000
+        && data.lastSynced is string && data.lastSynced.size() >= 1 && data.lastSynced.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDocumentChunk(data) {
+      return data.keys().hasAll(['ownerId', 'collectionId', 'documentTitle', 'label', 'chunkCode', 'page', 'excerpt', 'ocrConfidence', 'embeddingModel', 'chunkingRule', 'aclGroup', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'collectionId', 'documentTitle', 'label', 'chunkCode', 'page', 'excerpt', 'highlightTerm', 'fullContextBefore', 'fullContextAfter', 'ocrConfidence', 'embeddingModel', 'chunkingRule', 'aclGroup', 'embedding', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.collectionId)
+        && data.documentTitle is string && data.documentTitle.size() >= 1 && data.documentTitle.size() <= 200
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.chunkCode is string && data.chunkCode.size() >= 1 && data.chunkCode.size() <= 40
+        && data.page is int && data.page >= 1 && data.page <= 10000
+        && data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 4000
+        && (!('highlightTerm' in data) || (data.highlightTerm is string && data.highlightTerm.size() <= 200))
+        && (!('fullContextBefore' in data) || (data.fullContextBefore is string && data.fullContextBefore.size() <= 2000))
+        && (!('fullContextAfter' in data) || (data.fullContextAfter is string && data.fullContextAfter.size() <= 2000))
+        && data.ocrConfidence is string && data.ocrConfidence.size() >= 1 && data.ocrConfidence.size() <= 20
+        && data.embeddingModel is string && data.embeddingModel.size() >= 1 && data.embeddingModel.size() <= 60
+        && data.chunkingRule is string && data.chunkingRule.size() >= 1 && data.chunkingRule.size() <= 60
+        && data.aclGroup is string && data.aclGroup.size() >= 1 && data.aclGroup.size() <= 80
+        && (!('embedding' in data) || (data.embedding is list && data.embedding.size() <= 768 && (data.embedding.size() == 0 || data.embedding[0] is number)))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidResearchBrief(data) {
+      return data.keys().hasAll(['ownerId', 'query', 'auditTitle', 'groundedBadge', 'scopedDocCount', 'retrievalLabel', 'agentSummaryTitle', 'agentSummaryMetrics', 'briefKicker', 'briefHeadline', 'paragraphs', 'clauses', 'chunksSnapshot', 'traceHops', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'query', 'auditTitle', 'groundedBadge', 'scopedDocCount', 'retrievalLabel', 'agentSummaryTitle', 'agentSummaryMetrics', 'briefKicker', 'briefHeadline', 'paragraphs', 'clauses', 'chunksSnapshot', 'traceHops', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.query is string && data.query.size() >= 1 && data.query.size() <= 1000
+        && data.auditTitle is string && data.auditTitle.size() >= 1 && data.auditTitle.size() <= 160
+        && data.groundedBadge is string && data.groundedBadge.size() >= 1 && data.groundedBadge.size() <= 40
+        && data.scopedDocCount is int && data.scopedDocCount >= 0 && data.scopedDocCount <= 10000000
+        && data.retrievalLabel is string && data.retrievalLabel.size() >= 1 && data.retrievalLabel.size() <= 80
+        && data.agentSummaryTitle is string && data.agentSummaryTitle.size() >= 1 && data.agentSummaryTitle.size() <= 160
+        && data.agentSummaryMetrics is string && data.agentSummaryMetrics.size() >= 1 && data.agentSummaryMetrics.size() <= 160
+        && data.briefKicker is string && data.briefKicker.size() >= 1 && data.briefKicker.size() <= 120
+        && data.briefHeadline is string && data.briefHeadline.size() >= 1 && data.briefHeadline.size() <= 300
+        && data.paragraphs is list && data.paragraphs.size() <= 10 && (data.paragraphs.size() == 0 || data.paragraphs[0] is map)
+        && data.clauses is list && data.clauses.size() <= 12 && (data.clauses.size() == 0 || data.clauses[0] is map)
+        && data.chunksSnapshot is list && data.chunksSnapshot.size() <= 8 && (data.chunksSnapshot.size() == 0 || data.chunksSnapshot[0] is map)
+        && data.traceHops is list && data.traceHops.size() <= 8 && (data.traceHops.size() == 0 || data.traceHops[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidConnector(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'subtitle', 'category', 'groupSection', 'status', 'description', 'metricText', 'iconName', 'endpointUrl', 'syncCadence', 'aclMode', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'subtitle', 'category', 'groupSection', 'status', 'description', 'metricText', 'iconName', 'endpointUrl', 'syncCadence', 'aclMode', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 120
+        && data.category in ['knowledge', 'vector', 'llm', 'governance']
+        && data.groupSection in ['knowledge', 'vector', 'llm']
+        && data.status in ['Connected', 'Active', 'Enforced', 'Available']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 400
+        && data.metricText is string && data.metricText.size() >= 1 && data.metricText.size() <= 100
+        && data.iconName is string && data.iconName.size() >= 1 && data.iconName.size() <= 60
+        && data.endpointUrl is string && data.endpointUrl.size() >= 1 && data.endpointUrl.size() <= 300
+        && data.syncCadence is string && data.syncCadence.size() >= 1 && data.syncCadence.size() <= 120
+        && data.aclMode is string && data.aclMode.size() >= 1 && data.aclMode.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchAgent(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'role', 'description', 'defaultQuery', 'scopes', 'retrievalMode', 'hopDepth', 'lastRun', 'avgLatency', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'role', 'description', 'defaultQuery', 'scopes', 'retrievalMode', 'hopDepth', 'lastRun', 'avgLatency', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+        && data.defaultQuery is string && data.defaultQuery.size() >= 1 && data.defaultQuery.size() <= 1000
+        && data.scopes is list && data.scopes.size() <= 10 && (data.scopes.size() == 0 || data.scopes[0] is string)
+        && data.retrievalMode in ['hybrid', 'dense', 'lexical']
+        && data.hopDepth is int && data.hopDepth >= 1 && data.hopDepth <= 6
+        && data.lastRun is string && data.lastRun.size() >= 1 && data.lastRun.size() <= 60
+        && data.avgLatency is string && data.avgLatency.size() >= 1 && data.avgLatency.size() <= 40
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvalCase(data) {
+      return data.keys().hasAll(['ownerId', 'query', 'expectedCitation', 'faithfulness', 'contextRecall', 'precisionAt4', 'ocrConfidence', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'query', 'expectedCitation', 'faithfulness', 'contextRecall', 'precisionAt4', 'ocrConfidence', 'status', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.query is string && data.query.size() >= 1 && data.query.size() <= 1000
+        && data.expectedCitation is string && data.expectedCitation.size() >= 1 && data.expectedCitation.size() <= 200
+        && data.faithfulness is number && data.faithfulness >= 0 && data.faithfulness <= 100
+        && data.contextRecall is number && data.contextRecall >= 0 && data.contextRecall <= 100
+        && data.precisionAt4 is number && data.precisionAt4 >= 0 && data.precisionAt4 <= 100
+        && data.ocrConfidence is number && data.ocrConfidence >= 0 && data.ocrConfidence <= 100
+        && data.status in ['Passed', 'Needs Review']
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /knowledgeCollections/{collectionId} {
+      allow get: if isValidId(collectionId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(collectionId)
+        && isSignedIn()
+        && isValidKnowledgeCollection(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(collectionId)
+        && isSignedIn()
+        && isValidKnowledgeCollection(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'docCount', 'lastSynced', 'updatedAt']);
+      allow delete: if isValidId(collectionId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /documentChunks/{chunkId} {
+      allow get: if isValidId(chunkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(chunkId)
+        && isSignedIn()
+        && isValidDocumentChunk(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(chunkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /researchBriefs/{briefId} {
+      allow get: if isValidId(briefId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(briefId)
+        && isSignedIn()
+        && isValidResearchBrief(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(briefId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /connectors/{connectorId} {
+      allow get: if isValidId(connectorId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(connectorId)
+        && isSignedIn()
+        && isValidConnector(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(connectorId)
+        && isSignedIn()
+        && isValidConnector(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'metricText', 'endpointUrl', 'syncCadence', 'aclMode', 'updatedAt']);
+      allow delete: if isValidId(connectorId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /researchAgents/{agentId} {
+      allow get: if isValidId(agentId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(agentId)
+        && isSignedIn()
+        && isValidResearchAgent(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(agentId)
+        && isSignedIn()
+        && isValidResearchAgent(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['defaultQuery', 'scopes', 'retrievalMode', 'hopDepth', 'lastRun', 'avgLatency', 'updatedAt']);
+      allow delete: if isValidId(agentId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /evalCases/{evalId} {
+      allow get: if isValidId(evalId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(evalId)
+        && isSignedIn()
+        && isValidEvalCase(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(evalId)
+        && isSignedIn()
+        && isValidEvalCase(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['faithfulness', 'contextRecall', 'precisionAt4', 'status', 'updatedAt']);
+      allow delete: if isValidId(evalId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{adminId} {
+      allow read: if isValidId(adminId) && isOwner(adminId);
+      allow write: if false;
+    }
+  }
+}

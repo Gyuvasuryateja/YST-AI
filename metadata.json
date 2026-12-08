@@ -1,0 +1,6 @@
+{
+  "name": "YST AI — Enterprise Suite",
+  "description": "Enterprise semantic search, RAG compliance synthesis workspace, and connector management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
