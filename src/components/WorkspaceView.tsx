@@ -406,10 +406,11 @@ export function WorkspaceView({
               {queryInput.trim() && totalChunksCount > 0 && (
                 <button
                   type="button"
+                  disabled={isLoading}
                   onClick={() => onRunQuery(queryInput, false)}
-                  className="px-gutter-md py-gutter-xs rounded-[4px] bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-[12px] font-medium hover:bg-surface-container-low shrink-0"
+                  className="px-gutter-md py-gutter-xs rounded-[4px] bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-[12px] font-medium hover:bg-surface-container-low disabled:opacity-60 shrink-0"
                 >
-                  Retry
+                  {isLoading ? 'Retrying...' : 'Retry'}
                 </button>
               )}
             </div>

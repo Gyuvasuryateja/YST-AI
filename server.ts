@@ -303,7 +303,7 @@ async function generateGeminiJson<T>(opts: {
       console.warn(
         `${CHAT_MODEL} temporarily unavailable/throttled (${extractErrorText(primaryErr)}); failing over to ${FALLBACK_CHAT_MODEL}.`,
       );
-      return await callModel(FALLBACK_CHAT_MODEL, false, 1);
+      return await callModel(FALLBACK_CHAT_MODEL, false, 2);
     }
     throw primaryErr;
   }
@@ -335,26 +335,37 @@ async function retrieveAndRankChunks(
   let usedVectorSearch = false;
 
   if (mode !== 'lexical') {
-    const [qVec] = await embedTextsWithGemini([query]);
-    if (qVec && qVec.length > 0) {
-      queryVector = qVec;
-      usedVectorSearch = true;
-    }
+    try {
+      const [qVec] = await embedTextsWithGemini([query]);
+      if (qVec && qVec.length > 0) {
+        queryVector = qVec;
+        usedVectorSearch = true;
+      }
 
-    const unembeddedPool = pool.filter(
-      (c) =>
-        (!c.embedding || c.embedding.length === 0) &&
-        !chunkEmbeddingCache.has(c.id),
-    );
-    if (unembeddedPool.length > 0) {
-      const vecs = await embedTextsWithGemini(
-        unembeddedPool.map((c) => `${c.documentTitle} | ${c.excerpt}`),
+      const unembeddedPool = pool.filter(
+        (c) =>
+          (!c.embedding || c.embedding.length === 0) &&
+          !chunkEmbeddingCache.has(c.id),
       );
-      unembeddedPool.forEach((c, idx) => {
-        if (vecs[idx]?.length) {
-          chunkEmbeddingCache.set(c.id, vecs[idx]);
-        }
-      });
+      if (unembeddedPool.length > 0) {
+        const vecs = await embedTextsWithGemini(
+          unembeddedPool.map((c) => `${c.documentTitle} | ${c.excerpt}`),
+        );
+        unembeddedPool.forEach((c, idx) => {
+          if (vecs[idx]?.length) {
+            chunkEmbeddingCache.set(c.id, vecs[idx]);
+          }
+        });
+      }
+    } catch (embedErr) {
+      if (isHighDemandOrRateLimit(embedErr)) {
+        console.warn(
+          `${EMBED_MODEL} temporarily unavailable during retrieval; falling back to BM25 lexical scoring.`,
+        );
+        usedVectorSearch = false;
+      } else {
+        throw embedErr;
+      }
     }
   }
 
@@ -672,24 +683,31 @@ app.post('/api/rag/query', async (req, res) => {
     // Hop 1: Query normalization / expansion via Gemini
     const hop1Start = Date.now();
     if (deepAudit) {
-      const expansion = await generateGeminiJson<{ expandedTerms?: string }>({
-        systemInstruction:
-          'Generate regulatory articles, legal terms, and clause concepts relevant to the search query.',
-        contents: `Query: "${query.trim()}"`,
-        thinkingLevel: ThinkingLevel.LOW,
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            expandedTerms: {
-              type: Type.STRING,
-              description: 'Up to 25 keywords for legal and compliance retrieval',
+      try {
+        const expansion = await generateGeminiJson<{ expandedTerms?: string }>({
+          systemInstruction:
+            'Generate regulatory articles, legal terms, and clause concepts relevant to the search query.',
+          contents: `Query: "${query.trim()}"`,
+          thinkingLevel: ThinkingLevel.LOW,
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              expandedTerms: {
+                type: Type.STRING,
+                description: 'Up to 25 keywords for legal and compliance retrieval',
+              },
             },
+            required: ['expandedTerms'],
           },
-          required: ['expandedTerms'],
-        },
-      });
-      if (expansion.expandedTerms) {
-        effectiveSearchQuery = `${query.trim()} ${expansion.expandedTerms}`;
+        });
+        if (expansion.expandedTerms) {
+          effectiveSearchQuery = `${query.trim()} ${expansion.expandedTerms}`;
+        }
+      } catch (expandErr) {
+        if (!isHighDemandOrRateLimit(expandErr)) {
+          throw expandErr;
+        }
+        console.warn('Deep audit query expansion skipped due to temporary model demand.');
       }
     }
     traceHops.push({
