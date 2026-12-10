@@ -135,10 +135,6 @@ export function WorkspaceView({
     (c) => !activeScopeIds.includes(c.id),
   );
 
-  const scopedDocTotal = collections
-    .filter((c) => activeScopeIds.includes(c.id))
-    .reduce((sum, c) => sum + c.docCount, 0);
-
   return (
     <div
       className={`min-w-0 grid grid-cols-1 ${
@@ -437,7 +433,7 @@ export function WorkspaceView({
             <article className="bg-surface-container-lowest border border-outline-variant rounded-[8px] p-gutter-xl flex flex-col gap-gutter-xl">
               <header className="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-lg">
                 <span className="font-label text-[12px] leading-[16px] font-medium text-tertiary">
-                  {result.briefKicker} · {scopedDocTotal || result.scopedDocCount} scoped document(s)
+                  {result.briefKicker} · {result.scopedDocCount} scoped document(s)
                 </span>
                 <h2 className="font-headline text-[24px] leading-[32px] tracking-[-0.3px] font-bold text-on-surface text-balance">
                   {result.briefHeadline}

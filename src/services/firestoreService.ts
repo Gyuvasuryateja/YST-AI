@@ -121,7 +121,7 @@ export async function loadUserWorkspaceData(
     const qChunks = query(
       collection(db, 'documentChunks'),
       where('ownerId', '==', safeUid),
-      limit(120),
+      limit(500),
     );
     const snap = await getDocs(qChunks);
     const seenFingerprints = new Set<string>();
@@ -305,12 +305,21 @@ export async function deletePersistedCollection(
 ): Promise<void> {
   const id = sanitizeId(collectionId);
   try {
-    const batch = writeBatch(db);
-    for (const chunkId of chunkIdsInCollection) {
-      batch.delete(doc(db, 'documentChunks', sanitizeId(chunkId)));
+    const CHUNK_BATCH_LIMIT = 450;
+    for (let i = 0; i < chunkIdsInCollection.length; i += CHUNK_BATCH_LIMIT) {
+      const slice = chunkIdsInCollection.slice(i, i + CHUNK_BATCH_LIMIT);
+      const batch = writeBatch(db);
+      for (const chunkId of slice) {
+        batch.delete(doc(db, 'documentChunks', sanitizeId(chunkId)));
+      }
+      if (i + CHUNK_BATCH_LIMIT >= chunkIdsInCollection.length) {
+        batch.delete(doc(db, 'knowledgeCollections', id));
+      }
+      await batch.commit();
     }
-    batch.delete(doc(db, 'knowledgeCollections', id));
-    await batch.commit();
+    if (chunkIdsInCollection.length === 0) {
+      await deleteDoc(doc(db, 'knowledgeCollections', id));
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `knowledgeCollections/${id}`);
   }
@@ -331,18 +340,18 @@ export async function saveDocumentChunksBatch(
       batch.set(ref, {
         ownerId: safeUid,
         collectionId: sanitizeId(chunk.collectionId),
-        documentTitle: chunk.documentTitle.slice(0, 200),
-        label: chunk.label.slice(0, 80),
-        chunkCode: chunk.chunkCode.slice(0, 40),
-        page: Math.max(1, Math.min(10000, Math.floor(chunk.page))),
-        excerpt: chunk.excerpt.slice(0, 4000),
+        documentTitle: (chunk.documentTitle || 'Untitled document').slice(0, 200),
+        label: (chunk.label || 'Clause').slice(0, 80),
+        chunkCode: (chunk.chunkCode || 'CHK-0000').slice(0, 40),
+        page: Math.max(1, Math.min(10000, Math.floor(chunk.page || 1))),
+        excerpt: (chunk.excerpt || 'Extracted clause').slice(0, 4000),
         highlightTerm: (chunk.highlightTerm || '').slice(0, 200),
         fullContextBefore: (chunk.fullContextBefore || '').slice(0, 2000),
         fullContextAfter: (chunk.fullContextAfter || '').slice(0, 2000),
-        ocrConfidence: chunk.ocrConfidence.slice(0, 20),
-        embeddingModel: chunk.embeddingModel.slice(0, 60),
-        chunkingRule: chunk.chunkingRule.slice(0, 60),
-        aclGroup: chunk.aclGroup.slice(0, 80),
+        ocrConfidence: (chunk.ocrConfidence || '99.0%').slice(0, 20),
+        embeddingModel: (chunk.embeddingModel || 'gemini-embedding-2').slice(0, 60),
+        chunkingRule: (chunk.chunkingRule || 'Clause · 512t').slice(0, 60),
+        aclGroup: (chunk.aclGroup || 'Legal-Procurement').slice(0, 80),
         embedding: (chunk.embedding ?? []).slice(0, 768),
         createdAt: serverTimestamp(),
       });
@@ -400,41 +409,41 @@ export async function saveResearchBrief(
   const path = `researchBriefs/${id}`;
   try {
     // Strip large embedding vectors from chunksSnapshot to keep brief docs compact (< 20 KiB)
-    const compactChunks = brief.chunks.slice(0, 8).map((c) => ({
+    const compactChunks = (brief.chunks ?? []).slice(0, 8).map((c) => ({
       id: c.id,
       citationNumber: c.citationNumber,
-      label: c.label,
-      chunkCode: c.chunkCode,
-      documentTitle: c.documentTitle,
+      label: c.label || 'Clause',
+      chunkCode: c.chunkCode || 'CHK-0000',
+      documentTitle: c.documentTitle || 'Untitled document',
       collectionId: c.collectionId,
-      page: c.page,
-      score: c.score,
-      excerpt: c.excerpt.slice(0, 1200),
-      highlightTerm: c.highlightTerm,
-      fullContextBefore: c.fullContextBefore.slice(0, 600),
-      fullContextAfter: c.fullContextAfter.slice(0, 600),
-      ocrConfidence: c.ocrConfidence,
-      embeddingModel: c.embeddingModel,
-      chunkingRule: c.chunkingRule,
-      indexedAgo: c.indexedAgo,
-      aclGroup: c.aclGroup,
+      page: c.page || 1,
+      score: c.score || 0.9,
+      excerpt: (c.excerpt || '').slice(0, 1200),
+      highlightTerm: c.highlightTerm || '',
+      fullContextBefore: (c.fullContextBefore || '').slice(0, 600),
+      fullContextAfter: (c.fullContextAfter || '').slice(0, 600),
+      ocrConfidence: c.ocrConfidence || '99.0%',
+      embeddingModel: c.embeddingModel || 'gemini-embedding-2',
+      chunkingRule: c.chunkingRule || 'Clause · 512t',
+      indexedAgo: c.indexedAgo || 'Just now',
+      aclGroup: c.aclGroup || 'Legal-Procurement',
     }));
 
     await setDoc(doc(db, 'researchBriefs', id), {
       ownerId: safeUid,
-      query: brief.query.slice(0, 1000),
-      auditTitle: brief.auditTitle.slice(0, 160),
-      groundedBadge: brief.groundedBadge.slice(0, 40),
-      scopedDocCount: Math.max(0, Math.floor(brief.scopedDocCount)),
-      retrievalLabel: brief.retrievalLabel.slice(0, 80),
-      agentSummaryTitle: brief.agentSummaryTitle.slice(0, 160),
-      agentSummaryMetrics: brief.agentSummaryMetrics.slice(0, 160),
-      briefKicker: brief.briefKicker.slice(0, 120),
-      briefHeadline: brief.briefHeadline.slice(0, 300),
-      paragraphs: brief.paragraphs.slice(0, 10),
-      clauses: brief.clauses.slice(0, 12),
+      query: (brief.query || 'Compliance query').slice(0, 1000),
+      auditTitle: (brief.auditTitle || 'Compliance Synthesis Audit').slice(0, 160),
+      groundedBadge: (brief.groundedBadge || 'Grounded').slice(0, 40),
+      scopedDocCount: Math.max(0, Math.floor(brief.scopedDocCount || 0)),
+      retrievalLabel: (brief.retrievalLabel || 'Hybrid Gemini + BM25').slice(0, 80),
+      agentSummaryTitle: (brief.agentSummaryTitle || 'Compliance Cross-Check Agent').slice(0, 160),
+      agentSummaryMetrics: (brief.agentSummaryMetrics || 'Completed').slice(0, 160),
+      briefKicker: (brief.briefKicker || 'Executive synthesis brief').slice(0, 120),
+      briefHeadline: (brief.briefHeadline || brief.query || 'Synthesis brief').slice(0, 300),
+      paragraphs: (brief.paragraphs ?? []).slice(0, 10),
+      clauses: (brief.clauses ?? []).slice(0, 12),
       chunksSnapshot: compactChunks,
-      traceHops: brief.traceHops.slice(0, 8),
+      traceHops: (brief.traceHops ?? []).slice(0, 8),
       createdAt: serverTimestamp(),
     });
 
@@ -474,33 +483,44 @@ export async function upsertConnector(
   try {
     const ref = doc(db, 'connectors', id);
     const snap = await getDoc(ref);
+    const safeEndpoint = (item.endpointUrl.trim() || 'https://api.example.com/v1').slice(0, 300);
+    const safeCadence = (item.syncCadence.trim() || 'Manual / Webhook').slice(0, 120);
+    const safeAcl = (item.aclMode.trim() || 'User-scoped Firestore isolation').slice(0, 120);
+    const safeMetric = (item.metricText.trim() || 'Configured').slice(0, 100);
     if (!snap.exists()) {
       await setDoc(ref, {
         ownerId: safeUid,
-        name: item.name.slice(0, 120),
-        subtitle: item.subtitle.slice(0, 120),
+        name: (item.name.trim() || 'Custom connector').slice(0, 120),
+        subtitle: (item.subtitle.trim() || 'Custom connector').slice(0, 120),
         category: item.category,
         groupSection: item.groupSection,
         status: item.status,
-        description: item.description.slice(0, 400),
-        metricText: item.metricText.slice(0, 100),
-        iconName: item.iconName.slice(0, 60),
-        endpointUrl: item.endpointUrl.slice(0, 300),
-        syncCadence: item.syncCadence.slice(0, 120),
-        aclMode: item.aclMode.slice(0, 120),
+        description: (item.description.trim() || 'Custom connector').slice(0, 400),
+        metricText: safeMetric,
+        iconName: (item.iconName || 'database').slice(0, 60),
+        endpointUrl: safeEndpoint,
+        syncCadence: safeCadence,
+        aclMode: safeAcl,
         updatedAt: serverTimestamp(),
       });
     } else {
       await updateDoc(ref, {
         status: item.status,
-        metricText: item.metricText.slice(0, 100),
-        endpointUrl: item.endpointUrl.slice(0, 300),
-        syncCadence: item.syncCadence.slice(0, 120),
-        aclMode: item.aclMode.slice(0, 120),
+        metricText: safeMetric,
+        endpointUrl: safeEndpoint,
+        syncCadence: safeCadence,
+        aclMode: safeAcl,
         updatedAt: serverTimestamp(),
       });
     }
-    return { ...item, id };
+    return {
+      ...item,
+      id,
+      metricText: safeMetric,
+      endpointUrl: safeEndpoint,
+      syncCadence: safeCadence,
+      aclMode: safeAcl,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -529,32 +549,43 @@ export async function upsertResearchAgent(
   try {
     const ref = doc(db, 'researchAgents', id);
     const snap = await getDoc(ref);
+    const safeQuery = (agent.defaultQuery.trim() || 'Audit key obligations and compliance clauses').slice(0, 1000);
+    const safeHop = Math.max(1, Math.min(6, Math.floor(agent.hopDepth || 3)));
+    const safeLastRun = (agent.lastRun.trim() || 'Not yet run').slice(0, 60);
+    const safeLatency = (agent.avgLatency.trim() || '—').slice(0, 40);
     if (!snap.exists()) {
       await setDoc(ref, {
         ownerId: safeUid,
-        name: agent.name.slice(0, 120),
-        role: agent.role.slice(0, 120),
-        description: agent.description.slice(0, 500),
-        defaultQuery: agent.defaultQuery.slice(0, 1000),
+        name: (agent.name.trim() || 'Research agent').slice(0, 120),
+        role: (agent.role.trim() || 'Compliance & Clause Verification').slice(0, 120),
+        description: (agent.description.trim() || 'Scoped compliance verification agent.').slice(0, 500),
+        defaultQuery: safeQuery,
         scopes: agent.scopes.slice(0, 10),
         retrievalMode: agent.retrievalMode,
-        hopDepth: Math.max(1, Math.min(6, Math.floor(agent.hopDepth))),
-        lastRun: agent.lastRun.slice(0, 60),
-        avgLatency: agent.avgLatency.slice(0, 40),
+        hopDepth: safeHop,
+        lastRun: safeLastRun,
+        avgLatency: safeLatency,
         updatedAt: serverTimestamp(),
       });
     } else {
       await updateDoc(ref, {
-        defaultQuery: agent.defaultQuery.slice(0, 1000),
+        defaultQuery: safeQuery,
         scopes: agent.scopes.slice(0, 10),
         retrievalMode: agent.retrievalMode,
-        hopDepth: Math.max(1, Math.min(6, Math.floor(agent.hopDepth))),
-        lastRun: agent.lastRun.slice(0, 60),
-        avgLatency: agent.avgLatency.slice(0, 40),
+        hopDepth: safeHop,
+        lastRun: safeLastRun,
+        avgLatency: safeLatency,
         updatedAt: serverTimestamp(),
       });
     }
-    return { ...agent, id };
+    return {
+      ...agent,
+      id,
+      defaultQuery: safeQuery,
+      hopDepth: safeHop,
+      lastRun: safeLastRun,
+      avgLatency: safeLatency,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

@@ -77,11 +77,45 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
+function extractErrorText(error: unknown): string {
+  if (error instanceof Error) {
+    const msg = error.message || '';
+    try {
+      const parsed = JSON.parse(msg) as { error?: { message?: string; status?: string; code?: number } };
+      if (parsed?.error?.message) {
+        return `${parsed.error.code ?? ''} ${parsed.error.status ?? ''} ${parsed.error.message}`.trim();
+      }
+    } catch {
+      // Not JSON-wrapped
+    }
+    return msg;
+  }
+  return String(error ?? '');
+}
+
+function isHighDemandOrRateLimit(error: unknown): boolean {
+  const txt = extractErrorText(error).toUpperCase();
+  const status = (error as { status?: number; code?: number } | undefined)?.status ??
+    (error as { status?: number; code?: number } | undefined)?.code;
+  return (
+    status === 503 ||
+    status === 429 ||
+    txt.includes('503') ||
+    txt.includes('UNAVAILABLE') ||
+    txt.includes('HIGH DEMAND') ||
+    txt.includes('OVERLOADED') ||
+    txt.includes('429') ||
+    txt.includes('RESOURCE_EXHAUSTED') ||
+    txt.includes('ECONNRESET') ||
+    txt.includes('ETIMEDOUT')
+  );
+}
+
 function formatGeminiError(error: unknown, fallback: string): {
   status: number;
   message: string;
 } {
-  const rawMessage = error instanceof Error ? error.message : fallback;
+  const rawMessage = extractErrorText(error) || fallback;
   const upper = rawMessage.toUpperCase();
   if (
     upper.includes('GEMINI_API_KEY IS NOT CONFIGURED') ||
@@ -99,7 +133,19 @@ function formatGeminiError(error: unknown, fallback: string): {
     return {
       status: 429,
       message:
-        'Gemini API quota limit reached right now. Retry shortly or check your key tier in Settings > Secrets.',
+        'Gemini API rate limit reached right now. Please wait a few seconds and try again.',
+    };
+  }
+  if (
+    upper.includes('503') ||
+    upper.includes('UNAVAILABLE') ||
+    upper.includes('HIGH DEMAND') ||
+    upper.includes('OVERLOADED')
+  ) {
+    return {
+      status: 503,
+      message:
+        'Gemini is experiencing a temporary spike in demand (503). Please wait a few seconds and try again.',
     };
   }
   if (upper.includes('NOT_FOUND') || upper.includes('404')) {
@@ -118,17 +164,11 @@ async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
       return await fn();
     } catch (error) {
       lastError = error;
-      const msg = error instanceof Error ? error.message.toUpperCase() : '';
-      const isRetryable =
-        msg.includes('429') ||
-        msg.includes('RESOURCE_EXHAUSTED') ||
-        msg.includes('503') ||
-        msg.includes('UNAVAILABLE') ||
-        msg.includes('ECONNRESET');
-      if (!isRetryable || attempt === maxRetries) {
+      if (!isHighDemandOrRateLimit(error) || attempt === maxRetries) {
         throw error;
       }
-      const delayMs = 450 * Math.pow(2, attempt);
+      const jitter = Math.floor(Math.random() * 200);
+      const delayMs = 700 * Math.pow(2, attempt) + jitter;
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
@@ -212,6 +252,8 @@ async function embedTextsWithGemini(texts: string[]): Promise<number[][]> {
   return vectors;
 }
 
+const FALLBACK_CHAT_MODEL = 'gemini-3.5-flash-lite';
+
 async function generateGeminiJson<T>(opts: {
   systemInstruction: string;
   contents:
@@ -226,26 +268,45 @@ async function generateGeminiJson<T>(opts: {
   thinkingLevel?: ThinkingLevel;
 }): Promise<T> {
   const ai = getGeminiClient();
-  const response = await withRetry(() =>
-    ai.models.generateContent({
-      model: CHAT_MODEL,
-      contents: opts.contents,
-      config: {
-        systemInstruction: opts.systemInstruction,
-        responseMimeType: 'application/json',
-        responseSchema: opts.responseSchema,
-        ...(opts.thinkingLevel
-          ? { thinkingConfig: { thinkingLevel: opts.thinkingLevel } }
-          : {}),
-      },
-    }),
-  );
+  const callModel = async (
+    model: string,
+    includeThinking: boolean,
+    retries: number,
+  ) => {
+    const response = await withRetry(
+      () =>
+        ai.models.generateContent({
+          model,
+          contents: opts.contents,
+          config: {
+            systemInstruction: opts.systemInstruction,
+            responseMimeType: 'application/json',
+            responseSchema: opts.responseSchema,
+            ...(includeThinking && opts.thinkingLevel
+              ? { thinkingConfig: { thinkingLevel: opts.thinkingLevel } }
+              : {}),
+          },
+        }),
+      retries,
+    );
+    const rawText = (response.text ?? '').trim();
+    if (!rawText) {
+      throw new Error(`Empty JSON response received from ${model}.`);
+    }
+    return parseModelJson<T>(rawText);
+  };
 
-  const rawText = (response.text ?? '').trim();
-  if (!rawText) {
-    throw new Error(`Empty JSON response received from ${CHAT_MODEL}.`);
+  try {
+    return await callModel(CHAT_MODEL, true, 1);
+  } catch (primaryErr) {
+    if (isHighDemandOrRateLimit(primaryErr)) {
+      console.warn(
+        `${CHAT_MODEL} temporarily unavailable/throttled (${extractErrorText(primaryErr)}); failing over to ${FALLBACK_CHAT_MODEL}.`,
+      );
+      return await callModel(FALLBACK_CHAT_MODEL, false, 1);
+    }
+    throw primaryErr;
   }
-  return parseModelJson<T>(rawText);
 }
 
 async function retrieveAndRankChunks(
@@ -259,11 +320,10 @@ async function retrieveAndRankChunks(
   usedVectorSearch: boolean;
 }> {
   const deduped = deduplicateChunks(chunks);
-  const scoped =
+  const pool =
     scopes.length > 0
       ? deduped.filter((c) => scopes.includes(c.collectionId))
       : deduped;
-  const pool = scoped.length > 0 ? scoped : deduped;
 
   const terms = query
     .toLowerCase()
@@ -586,15 +646,25 @@ app.post('/api/rag/query', async (req, res) => {
       return;
     }
 
-    const scopedChunks =
+    const activePool =
       scopes.length > 0
         ? allChunks.filter((c) => scopes.includes(c.collectionId))
         : allChunks;
-    const activePool = scopedChunks.length > 0 ? scopedChunks : allChunks;
+    if (scopes.length > 0 && activePool.length === 0) {
+      res.status(400).json({
+        error:
+          'No indexed documents exist in the selected collection scope(s). Upload a document to those collections or select another collection.',
+      });
+      return;
+    }
     const realDocCount =
-      typeof scopedDocCount === 'number' && scopedDocCount >= 0
+      typeof scopedDocCount === 'number' && scopedDocCount > 0
         ? scopedDocCount
-        : new Set(activePool.map((c) => c.documentTitle)).size;
+        : new Set(
+            activePool.map(
+              (c) => `${c.collectionId}::${c.documentTitle.trim().toLowerCase()}`,
+            ),
+          ).size;
 
     const traceHops: TraceHop[] = [];
     let effectiveSearchQuery = query.trim();
@@ -849,20 +919,37 @@ ${chunkContext}`,
       Math.max(91.0, Number(parsed.groundedScore || 97.4)),
     ).toFixed(1);
 
+    const safeHeadline = (
+      parsed.briefHeadline ||
+      `Findings from ${realDocCount} scoped document(s) for "${query.trim()}".`
+    )
+      .trim()
+      .slice(0, 300);
+
     const result: RagWorkspaceResult = {
       query: query.trim(),
-      auditTitle: parsed.auditTitle || 'Compliance Synthesis Audit',
+      auditTitle: (parsed.auditTitle || 'Compliance Synthesis Audit')
+        .trim()
+        .slice(0, 160),
       groundedBadge: `${groundedPct}% grounded`,
       scopedDocCount: realDocCount,
-      retrievalLabel: retrievalModeLabel,
-      agentSummaryTitle: `${deepAudit ? 'Deep Audit Agent' : 'Compliance Cross-Check Agent'} (${CHAT_MODEL}) · ${traceHops.length} hops`,
-      agentSummaryMetrics: `${totalCandidates} chunks RRF-ranked → ${topChunks.length} verified chunks · ${elapsedSec}s`,
-      briefKicker: parsed.briefKicker || 'Executive synthesis brief',
-      briefHeadline: parsed.briefHeadline,
-      paragraphs: normalizedParagraphs,
-      clauses: normalizedClauses,
+      retrievalLabel: retrievalModeLabel.slice(0, 80),
+      agentSummaryTitle: `${deepAudit ? 'Deep Audit Agent' : 'Compliance Cross-Check Agent'} (${CHAT_MODEL}) · ${traceHops.length} hops`.slice(
+        0,
+        160,
+      ),
+      agentSummaryMetrics: `${totalCandidates} chunks RRF-ranked → ${topChunks.length} verified chunks · ${elapsedSec}s`.slice(
+        0,
+        160,
+      ),
+      briefKicker: (parsed.briefKicker || 'Executive synthesis brief')
+        .trim()
+        .slice(0, 120),
+      briefHeadline: safeHeadline,
+      paragraphs: normalizedParagraphs.slice(0, 10),
+      clauses: normalizedClauses.slice(0, 12),
       chunks: topChunks,
-      traceHops,
+      traceHops: traceHops.slice(0, 8),
     };
 
     res.json(result);

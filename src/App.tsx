@@ -256,8 +256,8 @@ export default function App() {
         ? indexedChunks.filter((c) => scopesToUse.includes(c.collectionId))
         : indexedChunks;
     const scopedDocCount = new Set(
-      (scopedChunks.length > 0 ? scopedChunks : indexedChunks).map((c) =>
-        c.documentTitle.trim().toLowerCase(),
+      scopedChunks.map(
+        (c) => `${c.collectionId}::${c.documentTitle.trim().toLowerCase()}`,
       ),
     ).size;
 
@@ -406,14 +406,19 @@ export default function App() {
   };
 
   const handleRunAgent = async (agent: ResearchAgentConfig) => {
-    setActiveScopeIds(agent.scopes);
+    const validScopes = agent.scopes.filter((id) =>
+      collections.some((c) => c.id === id),
+    );
+    const effectiveScopes =
+      validScopes.length > 0 ? validScopes : collections.map((c) => c.id);
+    setActiveScopeIds(effectiveScopes);
     setRetrievalMode(agent.retrievalMode);
     setQueryInput(agent.defaultQuery);
     setActiveSection('workspace');
     const durationMs = await executeRagQuery(
       agent.defaultQuery,
       true,
-      agent.scopes,
+      effectiveScopes,
       agent.retrievalMode,
     );
     if (durationMs !== null && userProfile) {

@@ -40,14 +40,23 @@ export function AgentsView({
   const [newMode, setNewMode] = useState<RetrievalMode>('hybrid');
   const [newHopDepth, setNewHopDepth] = useState(3);
   const [isSaving, setIsSaving] = useState(false);
+  const [agentError, setAgentError] = useState<string | null>(null);
 
   const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingAgent) return;
+    if (!editingAgent || !editingAgent.defaultQuery.trim()) return;
     setIsSaving(true);
+    setAgentError(null);
     try {
-      await onUpdateAgent(editingAgent);
+      await onUpdateAgent({
+        ...editingAgent,
+        defaultQuery: editingAgent.defaultQuery.trim(),
+      });
       setEditingAgent(null);
+    } catch (err) {
+      setAgentError(
+        err instanceof Error ? err.message : 'Failed to update research agent.',
+      );
     } finally {
       setIsSaving(false);
     }
@@ -57,6 +66,7 @@ export function AgentsView({
     e.preventDefault();
     if (!newName.trim() || !newQuery.trim()) return;
     setIsSaving(true);
+    setAgentError(null);
     try {
       await onCreateAgent({
         name: newName.trim(),
@@ -76,8 +86,23 @@ export function AgentsView({
       setNewDesc('');
       setNewQuery('');
       setCreateOpen(false);
+    } catch (err) {
+      setAgentError(
+        err instanceof Error ? err.message : 'Failed to create research agent.',
+      );
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDeleteClick = async (agentId: string) => {
+    setAgentError(null);
+    try {
+      await onDeleteAgent(agentId);
+    } catch (err) {
+      setAgentError(
+        err instanceof Error ? err.message : 'Failed to delete research agent.',
+      );
     }
   };
 
@@ -129,6 +154,14 @@ export function AgentsView({
       </header>
 
       <div className="flex-1 px-gutter-xl py-gutter-xl flex flex-col gap-gutter-lg max-w-5xl w-full mx-auto">
+        {agentError && (
+          <div
+            role="alert"
+            className="bg-error-container text-on-error-container border border-outline-variant rounded-[8px] p-gutter-md text-[13px]"
+          >
+            {agentError}
+          </div>
+        )}
         {agents.length === 0 ? (
           <section className="bg-surface-container-lowest border border-outline-variant rounded-[8px] p-gutter-xl text-center flex flex-col items-center gap-3">
             <div className="w-10 h-10 rounded-[8px] bg-primary-soft text-primary flex items-center justify-center">
@@ -176,7 +209,7 @@ export function AgentsView({
                 <div className="flex items-center gap-gutter-sm">
                   <button
                     type="button"
-                    onClick={() => void onDeleteAgent(agent.id)}
+                    onClick={() => void handleDeleteClick(agent.id)}
                     className="px-gutter-sm py-gutter-sm rounded-[8px] text-error font-label text-[12px] font-medium hover:bg-error-container transition-colors whitespace-nowrap"
                   >
                     Delete

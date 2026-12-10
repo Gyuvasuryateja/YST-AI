@@ -52,6 +52,7 @@ export function CollectionsView({
   const [colError, setColError] = useState<string | null>(null);
   const [isCreatingCol, setIsCreatingCol] = useState(false);
   const [deletingColId, setDeletingColId] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
 
   const selectedCollection =
     collections.find((c) => c.id === selectedCollectionId) ??
@@ -196,6 +197,10 @@ export function CollectionsView({
       setColName('');
       setColDesc('');
       setNewColOpen(false);
+    } catch (err) {
+      setColError(
+        err instanceof Error ? err.message : 'Failed to create collection.',
+      );
     } finally {
       setIsCreatingCol(false);
     }
@@ -203,14 +208,30 @@ export function CollectionsView({
 
   const handleDeleteCollectionClick = async (collectionId: string) => {
     setDeletingColId(collectionId);
+    setPageError(null);
     try {
       await onDeleteCollection(collectionId);
       if (selectedCollectionId === collectionId) {
         const remaining = collections.filter((c) => c.id !== collectionId);
         setSelectedCollectionId(remaining[0]?.id ?? '');
       }
+    } catch (err) {
+      setPageError(
+        err instanceof Error ? err.message : 'Failed to delete collection.',
+      );
     } finally {
       setDeletingColId(null);
+    }
+  };
+
+  const handleDeleteChunkClick = async (chunkId: string, collectionId: string) => {
+    setPageError(null);
+    try {
+      await onDeleteChunk(chunkId, collectionId);
+    } catch (err) {
+      setPageError(
+        err instanceof Error ? err.message : 'Failed to remove chunk.',
+      );
     }
   };
 
@@ -263,6 +284,14 @@ export function CollectionsView({
       </header>
 
       <div className="flex-1 px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+        {pageError && (
+          <div
+            role="alert"
+            className="bg-error-container text-on-error-container border border-outline-variant rounded-[8px] p-gutter-md text-[13px]"
+          >
+            {pageError}
+          </div>
+        )}
         {collections.length === 0 ? (
           <section className="bg-surface-container-lowest border border-outline-variant rounded-[8px] p-gutter-xl text-center flex flex-col items-center gap-3">
             <div className="w-10 h-10 rounded-[8px] bg-primary-soft text-primary flex items-center justify-center">
@@ -434,7 +463,7 @@ export function CollectionsView({
                         <button
                           type="button"
                           onClick={() =>
-                            void onDeleteChunk(chunk.id, selectedCollection.id)
+                            void handleDeleteChunkClick(chunk.id, selectedCollection.id)
                           }
                           className="font-label text-[11px] text-error hover:underline"
                         >

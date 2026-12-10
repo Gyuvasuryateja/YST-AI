@@ -50,6 +50,8 @@ export function IntegrationsView({
   const [newCategory, setNewCategory] = useState<IntegrationCategory>('knowledge');
   const [newEndpoint, setNewEndpoint] = useState('');
   const [newDescription, setNewDescription] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [connectorError, setConnectorError] = useState<string | null>(null);
 
   const filteredCustom = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -67,64 +69,105 @@ export function IntegrationsView({
   const handleSaveConfig = async (e: FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
-    const isNowConnected =
-      editingItem.status === 'Available' ? 'Connected' : editingItem.status;
-    await onUpdateConnector({
-      ...editingItem,
-      status: isNowConnected,
-      metricText:
-        editingItem.status === 'Available'
-          ? 'Configured · Active'
-          : editingItem.metricText,
-    });
-    setEditingItem(null);
+    setIsSaving(true);
+    setConnectorError(null);
+    try {
+      const isNowConnected =
+        editingItem.status === 'Available' ? 'Connected' : editingItem.status;
+      await onUpdateConnector({
+        ...editingItem,
+        status: isNowConnected,
+        metricText:
+          editingItem.status === 'Available'
+            ? 'Configured · Active'
+            : editingItem.metricText,
+      });
+      setEditingItem(null);
+    } catch (err) {
+      setConnectorError(
+        err instanceof Error ? err.message : 'Failed to update connector.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDisconnect = async () => {
     if (!editingItem) return;
-    await onUpdateConnector({
-      ...editingItem,
-      status: 'Available',
-      metricText: 'Paused',
-    });
-    setEditingItem(null);
+    setIsSaving(true);
+    setConnectorError(null);
+    try {
+      await onUpdateConnector({
+        ...editingItem,
+        status: 'Available',
+        metricText: 'Paused',
+      });
+      setEditingItem(null);
+    } catch (err) {
+      setConnectorError(
+        err instanceof Error ? err.message : 'Failed to pause connector.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCreateConnector = async (e: FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    const groupSection: 'knowledge' | 'vector' | 'llm' =
-      newCategory === 'knowledge'
-        ? 'knowledge'
-        : newCategory === 'vector'
-          ? 'vector'
-          : 'llm';
-    await onAddConnector({
-      id: `conn_${Date.now()}`,
-      name: newName.trim(),
-      subtitle: newSubtitle.trim() || 'Custom connector',
-      category: newCategory,
-      groupSection,
-      status: 'Connected',
-      description:
-        newDescription.trim() ||
-        'Custom user-configured connector stored in your Firestore workspace.',
-      metricText: 'Configured',
-      iconName:
+    setIsSaving(true);
+    setConnectorError(null);
+    try {
+      const groupSection: 'knowledge' | 'vector' | 'llm' =
         newCategory === 'knowledge'
-          ? 'database'
+          ? 'knowledge'
           : newCategory === 'vector'
-            ? 'hub'
-            : 'verified_user',
-      endpointUrl: newEndpoint.trim() || 'https://api.example.com/v1',
-      syncCadence: 'Manual / Webhook',
-      aclMode: 'User-scoped Firestore isolation',
-    });
-    setNewName('');
-    setNewSubtitle('');
-    setNewEndpoint('');
-    setNewDescription('');
-    setAddModalOpen(false);
+            ? 'vector'
+            : 'llm';
+      await onAddConnector({
+        id: `conn_${Date.now()}`,
+        name: newName.trim(),
+        subtitle: newSubtitle.trim() || 'Custom connector',
+        category: newCategory,
+        groupSection,
+        status: 'Connected',
+        description:
+          newDescription.trim() ||
+          'Custom user-configured connector stored in your Firestore workspace.',
+        metricText: 'Configured',
+        iconName:
+          newCategory === 'knowledge'
+            ? 'database'
+            : newCategory === 'vector'
+              ? 'hub'
+              : 'verified_user',
+        endpointUrl: newEndpoint.trim() || 'https://api.example.com/v1',
+        syncCadence: 'Manual / Webhook',
+        aclMode: 'User-scoped Firestore isolation',
+      });
+      setNewName('');
+      setNewSubtitle('');
+      setNewEndpoint('');
+      setNewDescription('');
+      setAddModalOpen(false);
+    } catch (err) {
+      setConnectorError(
+        err instanceof Error ? err.message : 'Failed to add connector.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteConnectorClick = async (connectorId: string) => {
+    setConnectorError(null);
+    try {
+      await onDeleteConnector(connectorId);
+    } catch (err) {
+      setConnectorError(
+        err instanceof Error ? err.message : 'Failed to delete connector.',
+      );
+    }
   };
 
   return (
@@ -172,6 +215,14 @@ export function IntegrationsView({
       </header>
 
       <div className="flex-1 px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+        {connectorError && (
+          <div
+            role="alert"
+            className="bg-error-container text-on-error-container border border-outline-variant rounded-[8px] p-gutter-md text-[13px]"
+          >
+            {connectorError}
+          </div>
+        )}
         {/* Genuine Platform Services */}
         <section className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between">
@@ -383,7 +434,7 @@ export function IntegrationsView({
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => void onDeleteConnector(item.id)}
+                          onClick={() => void handleDeleteConnectorClick(item.id)}
                           className="font-label text-[12px] font-medium text-error hover:underline"
                         >
                           Delete
@@ -486,8 +537,9 @@ export function IntegrationsView({
               {editingItem.status !== 'Available' ? (
                 <button
                   type="button"
+                  disabled={isSaving}
                   onClick={handleDisconnect}
-                  className="px-gutter-md py-gutter-sm rounded-[6px] text-error font-label text-[12px] font-medium hover:bg-error-container transition-colors"
+                  className="px-gutter-md py-gutter-sm rounded-[6px] text-error font-label text-[12px] font-medium hover:bg-error-container disabled:opacity-60 transition-colors"
                 >
                   Pause
                 </button>
@@ -504,9 +556,10 @@ export function IntegrationsView({
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-lg py-gutter-sm rounded-[6px] bg-primary text-on-primary font-label text-[13px] font-medium hover:bg-primary-container"
+                  disabled={isSaving}
+                  className="px-gutter-lg py-gutter-sm rounded-[6px] bg-primary text-on-primary font-label text-[13px] font-medium hover:bg-primary-container disabled:opacity-60"
                 >
-                  Save changes
+                  {isSaving ? 'Saving...' : 'Save changes'}
                 </button>
               </div>
             </footer>
@@ -627,9 +680,10 @@ export function IntegrationsView({
               </button>
               <button
                 type="submit"
-                className="px-gutter-lg py-gutter-sm rounded-[6px] bg-primary text-on-primary font-label text-[13px] font-medium hover:bg-primary-container"
+                disabled={isSaving}
+                className="px-gutter-lg py-gutter-sm rounded-[6px] bg-primary text-on-primary font-label text-[13px] font-medium hover:bg-primary-container disabled:opacity-60"
               >
-                Create connector
+                {isSaving ? 'Creating...' : 'Create connector'}
               </button>
             </footer>
           </form>

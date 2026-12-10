@@ -78,6 +78,17 @@ export function EvalsView({
     }
   };
 
+  const handleDeleteClick = async (evalId: string) => {
+    setEvalError(null);
+    try {
+      await onDeleteEvalCase(evalId);
+    } catch (err) {
+      setEvalError(
+        err instanceof Error ? err.message : 'Failed to delete evaluation case.',
+      );
+    }
+  };
+
   const handleCreateEval = async (e: FormEvent) => {
     e.preventDefault();
     if (!newQuery.trim()) return;
@@ -286,7 +297,7 @@ export function EvalsView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => void onDeleteEvalCase(item.id)}
+                          onClick={() => void handleDeleteClick(item.id)}
                           className="font-label text-[12px] text-error hover:underline"
                         >
                           Delete
